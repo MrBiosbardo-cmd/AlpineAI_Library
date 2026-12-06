@@ -6,11 +6,11 @@ Pipeline-only rebuild of the Alpine AI research library.
 Drop PDFs into `data/raw/PDF_RAW/`, process them, and keep only the pipeline, indexes, and small metadata in Git.
 
 ## Folder contract
-- `data/raw/PDF_RAW/` — input PDFs
-- `data/processed/PDF_PROCESSED/` — processed outputs and regenerated artifacts
-- `scripts/` — ingestion, review, and maintenance scripts
-- `chat_interface/` — chat UI and server
-- `README.md` — this guide
+- `data/raw/PDF_RAW/` â€” input PDFs
+- `data/processed/PDF_PROCESSED/` â€” processed outputs and regenerated artifacts
+- `scripts/` â€” ingestion, review, and maintenance scripts
+- `chat_interface/` â€” chat UI and server
+- `README.md` â€” this guide
 
 ## Workflow
 1. Put a PDF into `data/raw/PDF_RAW/`.
@@ -21,3 +21,16 @@ Drop PDFs into `data/raw/PDF_RAW/`, process them, and keep only the pipeline, in
 
 ## Why this structure
 This repo is intentionally lean so the pipeline can improve over time without carrying archive baggage or Windows path-limit issues.
+## Keep the Supabase library project active
+
+Free-tier Supabase projects may pause after a period of inactivity. If the project
+has already paused, restore it from the Supabase Dashboard first; a scheduled
+request cannot reach a paused project.
+
+The `Supabase keep-alive` GitHub Actions workflow queries one row from
+`library_chunks` every 12 hours and can also be started manually. It uses the
+repository Actions secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+
+After an update, run the workflow once from **Actions â†’ Supabase keep-alive â†’ Run workflow**
+and confirm it succeeds. A failed request should be treated as an error to fix,
+not as a successful keep-alive.

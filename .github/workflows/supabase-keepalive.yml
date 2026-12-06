@@ -1,17 +1,26 @@
-name: Supabase Keepalive
+name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 3 * * *" # daily
+    - cron: "17 */12 * * *"
   workflow_dispatch:
 
 jobs:
-  ping:
+  keepalive:
     runs-on: ubuntu-latest
     steps:
-      - name: Keep Supabase active
+      - name: Query library table
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl -sS "${{ secrets.SUPABASE_URL }}/rest/v1/library_chunks?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Accept: application/json" > /dev/null
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Set SUPABASE_URL and SUPABASE_ANON_KEY in repository Actions secrets."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --output /dev/null \
+            --write-out "Supabase response: HTTP %{http_code}\n" \
+            "$SUPABASE_URL/rest/v1/library_chunks?select=id&limit=1" \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Authorization: Bearer $SUPABASE_ANON_KEY"
